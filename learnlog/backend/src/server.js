@@ -15,7 +15,7 @@ const PORT = process.env.PORT || 4000
 // ── CORS ──────────────────────────────────────────────────
 const allowedOrigins = [
   process.env.FRONTEND_URL || 'http://localhost:5173',
-  'https://learnlog.vercel.app',  // replace with your Vercel URL
+  'https://learnlog-fullstack.vercel.app',  // replace with your Vercel URL
 ].filter(Boolean)
 
 app.use(cors({
