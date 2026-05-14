@@ -28,34 +28,36 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="auth-page">
-      <div style={{ position:'absolute', top:20, right:20 }}>
+    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px' }}>
+      <div style={{ position: 'absolute', top: 24, right: 24 }}>
         <ThemeToggle theme={theme} toggle={toggle} />
       </div>
-      <div className="auth-card fade-in">
-        <div style={{ textAlign:'center', marginBottom:32 }}>
+      
+      <div className="card fade-in" style={{ width: '100%', maxWidth: '400px', padding: '40px' }}>
+        <div style={{ textAlign: 'center', marginBottom: '32px' }}>
           <div style={{
-            width:52, height:52, borderRadius:14, margin:'0 auto 16px',
-            background:'linear-gradient(135deg, var(--accent), var(--accent2))',
-            display:'flex', alignItems:'center', justifyContent:'center',
+            width: 48, height: 48, borderRadius: 'var(--r-sm)', margin: '0 auto 20px',
+            background: 'var(--text)', color: 'var(--bg)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            boxShadow: 'var(--shadow-sm)'
           }}>
-            <i className="ti ti-book" style={{ fontSize:26, color:'#fff' }} />
+            <i className="ti ti-book" style={{ fontSize: 24 }} />
           </div>
-          <h1 style={{ fontSize:26, fontWeight:800, letterSpacing:'-0.03em', marginBottom:6 }}>
+          <h1 style={{ fontSize: 24, fontWeight: 600, letterSpacing: '-0.02em', marginBottom: 8 }}>
             Welcome back
           </h1>
-          <p style={{ color:'var(--text2)', fontSize:14 }}>Sign in to your LearnLog account</p>
+          <p style={{ color: 'var(--text2)', fontSize: 14 }}>Sign in to your LearnLog account</p>
         </div>
 
         {error && (
-          <div className="error-banner" style={{ marginBottom:18 }}>
-            <i className="ti ti-alert-circle" />{error}
+          <div style={{ background: 'var(--redbg)', color: 'var(--red)', padding: '12px', borderRadius: 'var(--r-sm)', fontSize: 13, marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <i className="ti ti-alert-circle" style={{ fontSize: 16 }} />{error}
           </div>
         )}
 
         <form onSubmit={submit}>
           <div className="form-group">
-            <label>Email</label>
+            <label>Email address</label>
             <input type="email" value={email} onChange={e => setEmail(e.target.value)}
               placeholder="you@example.com" required />
           </div>
@@ -65,14 +67,14 @@ export default function LoginPage() {
               placeholder="••••••••" required />
           </div>
           <button type="submit" className="btn btn-primary" disabled={loading}
-            style={{ width:'100%', justifyContent:'center', marginTop:8, padding:'13px', fontSize:15 }}>
-            {loading ? <span className="spinner" style={{ width:18, height:18 }} /> : 'Sign in'}
+            style={{ width: '100%', padding: '10px', fontSize: 14, marginTop: '8px' }}>
+            {loading ? <span className="spinner" style={{ width: 16, height: 16, borderWidth: 2 }} /> : 'Sign in'}
           </button>
         </form>
 
-        <p style={{ textAlign:'center', marginTop:20, fontSize:14, color:'var(--text2)' }}>
+        <p style={{ textAlign: 'center', marginTop: '24px', fontSize: 14, color: 'var(--text2)' }}>
           Don't have an account?{' '}
-          <Link to="/signup" style={{ color:'var(--accent2)', fontWeight:600 }}>Sign up</Link>
+          <Link to="/signup" style={{ color: 'var(--text)', fontWeight: 500 }}>Sign up</Link>
         </p>
       </div>
     </div>
@@ -81,9 +83,8 @@ export default function LoginPage() {
 
 function ThemeToggle({ theme, toggle }) {
   return (
-    <button onClick={toggle} className="btn btn-sm btn-ghost"
-      style={{ gap:6 }}>
-      <i className={`ti ${theme === 'dark' ? 'ti-sun' : 'ti-moon'}`} style={{ fontSize:16 }} />
+    <button onClick={toggle} className="btn btn-ghost btn-sm">
+      <i className={`ti ${theme === 'dark' ? 'ti-sun' : 'ti-moon'}`} style={{ fontSize: 16 }} />
       {theme === 'dark' ? 'Light' : 'Dark'}
     </button>
   )

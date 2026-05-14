@@ -33,94 +33,93 @@ export default function Settings() {
   if (error)   return <PageError message={error} onRetry={load} />
 
   return (
-    <div style={{ flex:1, padding:'36px 44px', overflow:'auto', maxWidth:800 }} className="fade-in">
-      <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:32 }}>
-        <h1 style={{ fontSize:30, fontWeight:800, letterSpacing:'-0.03em' }}>Settings</h1>
+    <div className="fade-in" style={{ maxWidth: '800px', margin: '0 auto' }}>
+      <header className="page-header">
+        <h1 style={{ fontSize: 32, fontWeight: 600, letterSpacing: '-0.02em', margin: 0 }}>Settings</h1>
         <button className="btn btn-primary" onClick={() => { setEditSub(null); setShowForm(true) }}>
-          <i className="ti ti-plus" />New Subject
+          <i className="ti ti-plus" /> New Subject
         </button>
-      </div>
+      </header>
 
       {/* Account */}
       <SectionLabel>Account</SectionLabel>
-      <div className="card" style={{ padding:'18px 22px', marginBottom:28 }}>
-        <div style={{ display:'flex', alignItems:'center', gap:14 }}>
-          <div style={{ width:46, height:46, borderRadius:12,
-            background:'var(--accentbg)', display:'flex', alignItems:'center',
-            justifyContent:'center', fontSize:18, fontWeight:700, color:'var(--accent2)' }}>
-            {user?.name?.[0]?.toUpperCase()}
-          </div>
-          <div style={{ flex:1 }}>
-            <div style={{ fontWeight:700, fontSize:16 }}>{user?.name}</div>
-            <div style={{ fontSize:13, color:'var(--text2)', marginTop:2 }}>{user?.email}</div>
-          </div>
+      <div className="card" style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '32px' }}>
+        <div style={{ 
+          width: 56, height: 56, borderRadius: 'var(--r-sm)',
+          background: 'var(--text)', color: 'var(--bg)', 
+          display: 'flex', alignItems: 'center', justifyContent: 'center', 
+          fontSize: 24, fontWeight: 600 
+        }}>
+          {user?.name?.[0]?.toUpperCase()}
+        </div>
+        <div style={{ flex: 1 }}>
+          <div style={{ fontWeight: 600, fontSize: 18, color: 'var(--text)' }}>{user?.name}</div>
+          <div style={{ fontSize: 14, color: 'var(--text2)' }}>{user?.email}</div>
         </div>
       </div>
 
       {/* Appearance */}
       <SectionLabel>Appearance</SectionLabel>
-      <div className="card" style={{ padding:'18px 22px', marginBottom:28,
-        display:'flex', alignItems:'center', justifyContent:'space-between' }}>
+      <div className="card" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '32px' }}>
         <div>
-          <div style={{ fontWeight:600, fontSize:15 }}>Theme</div>
-          <div style={{ fontSize:13, color:'var(--text2)', marginTop:2 }}>
+          <div style={{ fontWeight: 600, fontSize: 16, color: 'var(--text)' }}>Theme</div>
+          <div style={{ fontSize: 14, color: 'var(--text2)' }}>
             Currently using <strong>{theme}</strong> mode
           </div>
         </div>
-        <button onClick={toggle} className="btn btn-sm" style={{
-          background: theme==='dark' ? 'var(--amberbg)' : 'var(--accentbg)',
-          borderColor: theme==='dark' ? 'var(--amberbd)' : 'var(--accentbd)',
-          color: theme==='dark' ? 'var(--amber)' : 'var(--accent2)',
-        }}>
-          <i className={`ti ${theme==='dark' ? 'ti-sun' : 'ti-moon'}`} />
-          Switch to {theme==='dark' ? 'Light' : 'Dark'} mode
+        <button onClick={toggle} className="btn" style={{ background: 'var(--bg3)', borderColor: 'var(--border)' }}>
+          <i className={`ti ${theme === 'dark' ? 'ti-sun' : 'ti-moon'}`} />
+          Switch to {theme === 'dark' ? 'Light' : 'Dark'} mode
         </button>
       </div>
 
       {/* Subjects */}
-      <SectionLabel>Subjects</SectionLabel>
-      <div style={{ display:'flex', flexDirection:'column', gap:10, marginBottom:32 }}>
+      <SectionLabel>Manage Subjects</SectionLabel>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '40px' }}>
         {subjects.length === 0
-          ? <p style={{ color:'var(--text3)', fontSize:14 }}>No subjects yet.</p>
+          ? <p style={{ color: 'var(--text3)', fontSize: 14 }}>No subjects yet.</p>
           : subjects.map(s => (
-            <div key={s.id} className="card" style={{ display:'flex', alignItems:'center', gap:14, padding:'15px 20px' }}>
-              <div style={{ width:42, height:42, borderRadius:11, background:s.color+'20',
-                display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
-                <i className={`ti ${s.icon}`} style={{ color:s.color, fontSize:21 }} />
+            <div key={s.id} className="card" style={{ display: 'flex', alignItems: 'center', gap: '16px', padding: '16px' }}>
+              <div style={{ 
+                width: 40, height: 40, borderRadius: 'var(--r-sm)', background: `color-mix(in srgb, ${s.color} 15%, transparent)`,
+                display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 
+              }}>
+                <i className={`ti ${s.icon}`} style={{ color: s.color, fontSize: 20 }} />
               </div>
-              <div style={{ flex:1 }}>
-                <div style={{ fontWeight:600, fontSize:15 }}>{s.name}</div>
-                <div style={{ fontSize:12, color:'var(--text3)', marginTop:2 }}>
-                  {s.total||0} entries · {s.subtopics||0} subtopics · {s.solved||0} solved
+              <div style={{ flex: 1 }}>
+                <div style={{ fontWeight: 600, fontSize: 16, color: 'var(--text)' }}>{s.name}</div>
+                <div style={{ fontSize: 13, color: 'var(--text3)' }}>
+                  {s.total || 0} entries · {s.subtopics || 0} subtopics · {s.solved || 0} solved
                 </div>
               </div>
-              <button className="btn btn-sm btn-ghost"
-                onClick={() => { setEditSub(s); setShowForm(true) }}>
-                <i className="ti ti-edit" />Edit
-              </button>
-              <button className="btn btn-sm btn-danger" onClick={() => handleDelete(s)}>
-                <i className="ti ti-trash" />Delete
-              </button>
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <button className="btn btn-ghost btn-sm" onClick={() => { setEditSub(s); setShowForm(true) }}>
+                  <i className="ti ti-edit" /> Edit
+                </button>
+                <button className="btn btn-ghost btn-danger btn-sm" onClick={() => handleDelete(s)}>
+                  <i className="ti ti-trash" /> Delete
+                </button>
+              </div>
             </div>
           ))
         }
       </div>
 
-      {/* Info */}
-      <div style={{ padding:'14px 18px', background:'var(--bg2)',
-        border:'1px solid var(--border)', borderRadius:'var(--r)',
-        fontSize:13, color:'var(--text3)', display:'flex', gap:10, alignItems:'center' }}>
-        <i className="ti ti-info-circle" style={{ fontSize:17, flexShrink:0 }} />
-        All data is stored in your Neon PostgreSQL database.
-        {subjects.length > 0 && ` You have ${subjects.reduce((a,s)=>a+(s.total||0),0)} entries across ${subjects.length} subjects.`}
+      {/* Info footer */}
+      <div style={{ padding: '16px', background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', fontSize: 13, color: 'var(--text3)', display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
+        <i className="ti ti-info-circle" style={{ fontSize: 18, marginTop: '2px', color: 'var(--text2)' }} />
+        <div style={{ lineHeight: 1.6 }}>
+          All data is securely stored in your Neon PostgreSQL database.
+          {subjects.length > 0 && ` You currently have ${subjects.reduce((a, s) => a + (s.total || 0), 0)} entries distributed across ${subjects.length} subjects.`}
+        </div>
       </div>
 
       {showForm && (
         <SubjectFormModal subject={editSub}
           onClose={() => { setShowForm(false); setEditSub(null) }}
           onSaved={(saved) => {
-            if (editSub) setSubjects(p => p.map(x => x.id===saved.id ? { ...x, ...saved } : x))
-            else setSubjects(p => [...p, { ...saved, total:0, solved:0, revision:0, subtopics:0 }])
+            if (editSub) setSubjects(p => p.map(x => x.id === saved.id ? { ...x, ...saved } : x))
+            else setSubjects(p => [...p, { ...saved, total: 0, solved: 0, revision: 0, subtopics: 0 }])
             setShowForm(false); setEditSub(null)
           }} />
       )}
@@ -130,8 +129,7 @@ export default function Settings() {
 
 function SectionLabel({ children }) {
   return (
-    <div style={{ fontSize:11, fontWeight:700, letterSpacing:'0.1em',
-      textTransform:'uppercase', color:'var(--text3)', marginBottom:12 }}>
+    <div style={{ fontSize: 12, fontWeight: 600, letterSpacing: '0.05em', textTransform: 'uppercase', color: 'var(--text2)', marginBottom: '16px' }}>
       {children}
     </div>
   )

@@ -68,154 +68,123 @@ export default function EntryFormModal({ subjectId, subtopicId, entry, onClose, 
   }
 
   return (
-    <div className="modal-overlay" onClick={e => e.target===e.currentTarget && onClose()}>
-      <div className="modal modal-wide">
-        <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:22 }}>
-          <h2 style={{ fontSize:21, fontWeight:800, letterSpacing:'-0.02em' }}>
-            {isEdit ? 'Edit entry' : 'New entry'}
+    <div className="modal-overlay" onClick={e => e.target === e.currentTarget && onClose()}>
+      <div className="modal" style={{ maxWidth: '720px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+          <h2 style={{ fontSize: 20, fontWeight: 600, m: 0 }}>
+            {isEdit ? 'Edit Entry' : 'New Entry'}
           </h2>
-          <button className="btn btn-icon btn-ghost" onClick={onClose}>
-            <i className="ti ti-x" style={{ fontSize:18 }} />
+          <button className="btn btn-ghost btn-sm" style={{ padding: '6px' }} onClick={onClose}>
+            <i className="ti ti-x" style={{ fontSize: 18 }} />
           </button>
         </div>
 
-        {error && <div className="error-banner" style={{ marginBottom:16 }}>
-          <i className="ti ti-alert-circle" />{error}
-        </div>}
+        {error && (
+          <div style={{ background: 'var(--redbg)', color: 'var(--red)', padding: '12px', borderRadius: 'var(--r-sm)', fontSize: 13, marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <i className="ti ti-alert-circle" style={{ fontSize: 16 }} />{error}
+          </div>
+        )}
 
-        {/* Title */}
         <div className="form-group">
-          <label>Title *</label>
-          <input type="text" value={title} onChange={e => setTitle(e.target.value)}
-            placeholder="e.g. Number of Islands, REST API Design, Gradient Descent…"
-            autoFocus style={{ fontSize:15 }} />
+          <label>Title</label>
+          <input type="text" value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g. Implement LRU Cache" autoFocus />
         </div>
 
-        {/* Type / Diff / Status */}
-        <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr 1fr', gap:16, marginBottom:18 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px', marginBottom: '24px' }}>
           <div>
             <label>Type</label>
-            <div className="pill-group">
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
               {TYPES.map(t => (
-                <button key={t} className={`pill-opt ${type===t?'active':''}`} onClick={() => setType(t)}>
-                  {t[0].toUpperCase()+t.slice(1)}
+                <button key={t} className="btn btn-sm" style={{ flex: 1, background: type === t ? 'var(--text)' : 'var(--bg3)', color: type === t ? 'var(--bg)' : 'var(--text)', borderColor: 'transparent' }} onClick={() => setType(t)}>
+                  {t[0].toUpperCase() + t.slice(1)}
                 </button>
               ))}
             </div>
           </div>
           <div>
             <label>Difficulty</label>
-            <div className="pill-group">
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
               {DIFFS.map(d => (
-                <button key={d} className={`pill-opt ${diff===d?'active':''}`}
-                  style={diff===d ? {
-                    background: d==='easy'?'var(--greenbg)': d==='medium'?'var(--amberbg)':'var(--redbg)',
-                    borderColor: d==='easy'?'var(--greenbd)': d==='medium'?'var(--amberbd)':'var(--redbd)',
-                    color: d==='easy'?'var(--green)': d==='medium'?'var(--amber)':'var(--red)',
-                  } : {}}
-                  onClick={() => setDiff(d)}>
-                  {d[0].toUpperCase()+d.slice(1)}
+                <button key={d} className="btn btn-sm" style={{ 
+                  flex: 1, 
+                  background: diff === d ? `var(--${d === 'easy' ? 'green' : d === 'medium' ? 'amber' : 'red'})` : 'var(--bg3)', 
+                  color: diff === d ? '#fff' : 'var(--text)', 
+                  borderColor: 'transparent' 
+                }} onClick={() => setDiff(d)}>
+                  {d[0].toUpperCase() + d.slice(1)}
                 </button>
               ))}
             </div>
           </div>
           <div>
             <label>Status</label>
-            <select value={status} onChange={e => setStatus(e.target.value)}>
-              {STATUSES.map(s => <option key={s} value={s}>{s[0].toUpperCase()+s.slice(1)}</option>)}
+            <select value={status} onChange={e => setStatus(e.target.value)} style={{ padding: '7px 12px', height: '32px' }}>
+              {STATUSES.map(s => <option key={s} value={s}>{s[0].toUpperCase() + s.slice(1)}</option>)}
             </select>
           </div>
         </div>
 
-        {/* Revision toggle */}
-        <div style={{ marginBottom:18 }}>
-          <label style={{ cursor:'pointer', display:'flex', alignItems:'center', gap:10,
-            width:'fit-content', textTransform:'none', fontSize:14 }}>
-            <div onClick={() => setNeedsRev(v=>!v)} style={{
-              width:44, height:24, borderRadius:12, cursor:'pointer',
-              background: needsRev ? 'var(--amber)' : 'var(--bg5)',
-              transition:'background 0.2s', position:'relative', flexShrink:0,
-            }}>
-              <div style={{
-                position:'absolute', top:2,
-                left: needsRev ? 22 : 2,
-                width:20, height:20, borderRadius:'50%',
-                background:'#fff', transition:'left 0.2s', boxShadow:'0 1px 3px rgba(0,0,0,0.3)',
-              }} />
-            </div>
-            <span style={{ color: needsRev ? 'var(--amber)' : 'var(--text2)', fontWeight:500 }}>
-              Mark for revision
-            </span>
-          </label>
+        {/* Custom Toggle Switch for Revision */}
+        <div style={{ marginBottom: '24px', display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div onClick={() => setNeedsRev(!needsRev)} style={{ width: 44, height: 24, borderRadius: 12, background: needsRev ? 'var(--amber)' : 'var(--bg4)', cursor: 'pointer', position: 'relative', transition: 'var(--transition)' }}>
+            <div style={{ position: 'absolute', top: 2, left: needsRev ? 22 : 2, width: 20, height: 20, borderRadius: '50%', background: '#fff', transition: 'var(--transition)', boxShadow: '0 1px 2px rgba(0,0,0,0.2)' }} />
+          </div>
+          <span style={{ fontSize: 14, fontWeight: 500, color: needsRev ? 'var(--amber)' : 'var(--text2)' }}>Flag for Revision</span>
         </div>
 
-        {/* Tabs */}
-        <div className="tab-bar">
-          {[['main','📝 Details'],['code','💻 Code']].map(([t,l]) => (
-            <button key={t} className={`tab-btn ${tab===t?'active':''}`} onClick={() => setTab(t)}>{l}</button>
+        {/* Tab Navigation */}
+        <div style={{ display: 'flex', gap: '24px', borderBottom: '1px solid var(--border)', marginBottom: '24px' }}>
+          {[
+            { id: 'main', label: 'Details', icon: 'ti-file-text' },
+            { id: 'code', label: 'Code Solution', icon: 'ti-code' }
+          ].map(t => (
+            <button key={t.id} onClick={() => setTab(t.id)} style={{ padding: '0 0 12px 0', borderBottom: `2px solid ${tab === t.id ? 'var(--text)' : 'transparent'}`, color: tab === t.id ? 'var(--text)' : 'var(--text3)', fontWeight: 600, fontSize: 14, transition: 'var(--transition)' }}>
+              <i className={`ti ${t.icon}`} style={{ marginRight: '8px' }} /> {t.label}
+            </button>
           ))}
         </div>
 
         {tab === 'main' && (
           <div className="fade-in">
             <div className="form-group">
-              <label>Hint — key insight when stuck</label>
-              <textarea value={hint} onChange={e => setHint(e.target.value)}
-                placeholder="Plain English. What's the core idea to remember?" rows={3} />
+              <label>Hint / Core Insight</label>
+              <textarea value={hint} onChange={e => setHint(e.target.value)} placeholder="What's the trick to solving this?" rows={2} />
             </div>
             <div className="form-group">
-              <label>Steps — one step per line</label>
-              <textarea value={stepsText} onChange={e => setSteps(e.target.value)}
-                placeholder={"Loop through every cell\nIf cell is 1 and unvisited → DFS\nMark all connected 1s visited\nReturn count"}
-                rows={5} />
+              <label>Approach (One step per line)</label>
+              <textarea value={stepsText} onChange={e => setSteps(e.target.value)} placeholder="1. Initialize pointers...&#10;2. Traverse array..." rows={4} />
             </div>
             <div className="form-group">
-              <label>Key points — one per line</label>
-              <textarea value={kpText} onChange={e => setKp(e.target.value)}
-                placeholder={"Can modify grid in-place to mark visited\nBFS and DFS both work\nTime: O(m×n)"}
-                rows={4} />
+              <label>Key Takeaways (One per line)</label>
+              <textarea value={kpText} onChange={e => setKp(e.target.value)} placeholder="Can be solved in-place...&#10;Watch out for edge cases..." rows={3} />
             </div>
 
-            {/* Tags */}
             <div className="form-group">
               <label>Tags</label>
-              <div style={{ display:'flex', gap:8, marginBottom:10 }}>
-                <input type="text" value={tagInput}
-                  onChange={e => setTagInput(e.target.value)}
-                  onKeyDown={e => { if(e.key==='Enter'||e.key===','){e.preventDefault();addTag()} }}
-                  placeholder="Type a tag and press Enter  (e.g. graph, bfs, greedy)" style={{ flex:1 }} />
-                <button className="btn btn-sm btn-primary" type="button" onClick={addTag}>Add</button>
+              <div style={{ display: 'flex', gap: '8px', marginBottom: '12px' }}>
+                <input type="text" value={tagInput} onChange={e => setTagInput(e.target.value)} onKeyDown={e => { if(e.key === 'Enter' || e.key === ','){ e.preventDefault(); addTag() } }} placeholder="e.g. array, two-pointers, graph..." style={{ flex: 1 }} />
+                <button className="btn" type="button" onClick={addTag}>Add</button>
               </div>
               {tags.length > 0 && (
-                <div style={{ display:'flex', flexWrap:'wrap', gap:7 }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
                   {tags.map(t => (
-                    <span key={t} style={{ display:'inline-flex', alignItems:'center', gap:5,
-                      background:'var(--accentbg)', border:'1px solid var(--accentbd)',
-                      color:'var(--accent2)', borderRadius:20,
-                      padding:'4px 10px', fontSize:12, fontFamily:'var(--mono)' }}>
+                    <span key={t} className="badge" style={{ background: 'var(--bg3)', color: 'var(--text)', border: '1px solid var(--border)', fontFamily: 'var(--mono)', paddingRight: '4px' }}>
                       #{t}
-                      <button onClick={() => setTags(p => p.filter(x=>x!==t))}
-                        style={{ background:'none', border:'none', color:'var(--accent2)',
-                          cursor:'pointer', fontSize:15, lineHeight:1, padding:0, opacity:0.7 }}>×</button>
+                      <button onClick={() => setTags(p => p.filter(x => x !== t))} style={{ background: 'none', border: 'none', color: 'var(--text3)', cursor: 'pointer', marginLeft: '6px' }}><i className="ti ti-x" /></button>
                     </span>
                   ))}
                 </div>
               )}
             </div>
 
-            {/* Complexity — hidden for theory */}
             {type !== 'theory' ? (
-              <div className="form-row" style={{ gridTemplateColumns:'1fr 1fr 1fr' }}>
-                <div><label>Time complexity</label>
-                  <input type="text" value={timeC} onChange={e=>setTimeC(e.target.value)} placeholder="O(n·m)" /></div>
-                <div><label>Space complexity</label>
-                  <input type="text" value={spaceC} onChange={e=>setSpaceC(e.target.value)} placeholder="O(n·m)" /></div>
-                <div><label>Source</label>
-                  <input type="text" value={source} onChange={e=>setSource(e.target.value)} placeholder="LeetCode 200, GFG…" /></div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px' }}>
+                <div className="form-group"><label>Time Complexity</label><input type="text" value={timeC} onChange={e => setTimeC(e.target.value)} placeholder="O(n)" /></div>
+                <div className="form-group"><label>Space Complexity</label><input type="text" value={spaceC} onChange={e => setSpaceC(e.target.value)} placeholder="O(1)" /></div>
+                <div className="form-group"><label>Source / Link</label><input type="text" value={source} onChange={e => setSource(e.target.value)} placeholder="LeetCode..." /></div>
               </div>
             ) : (
-              <div className="form-group"><label>Source</label>
-                <input type="text" value={source} onChange={e=>setSource(e.target.value)} placeholder="Book, article, video…" /></div>
+              <div className="form-group"><label>Source / Link</label><input type="text" value={source} onChange={e => setSource(e.target.value)} placeholder="Article, video..." /></div>
             )}
           </div>
         )}
@@ -224,31 +193,26 @@ export default function EntryFormModal({ subjectId, subtopicId, entry, onClose, 
           <div className="fade-in">
             <div className="form-group">
               <label>Language</label>
-              <div className="pill-group" style={{ flexWrap:'wrap' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
                 {LANGS.map(l => (
-                  <button key={l} className={`pill-opt ${codeLang===l?'active':''}`}
-                    onClick={() => setCodeLang(l)}>{l}</button>
+                  <button key={l} className="btn btn-sm" style={{ background: codeLang === l ? 'var(--bg4)' : 'var(--bg2)', borderColor: codeLang === l ? 'var(--text)' : 'var(--border)' }} onClick={() => setCodeLang(l)}>
+                    {l}
+                  </button>
                 ))}
               </div>
             </div>
-            <div className="form-group">
-              <label>Code</label>
-              <textarea value={code} onChange={e => setCode(e.target.value)}
-                placeholder="Paste or type your solution code here…"
-                style={{ fontFamily:'var(--mono)', fontSize:13.5, lineHeight:1.75,
-                  background:'var(--code-bg)', color:'#e2e8f0', minHeight:280, padding:'16px 18px' }} />
+            <div className="form-group" style={{ marginBottom: 0 }}>
+              <label>Solution Code</label>
+              <textarea value={code} onChange={e => setCode(e.target.value)} placeholder="Paste your code here..." style={{ fontFamily: 'var(--mono)', fontSize: 13, lineHeight: 1.6, background: 'var(--bg3)', minHeight: 300 }} />
             </div>
           </div>
         )}
 
-        <div style={{ display:'flex', gap:10, justifyContent:'flex-end', marginTop:8,
-          paddingTop:16, borderTop:'1px solid var(--border)' }}>
-          <button className="btn" onClick={onClose}>Cancel</button>
+        <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end', paddingTop: '24px', marginTop: '24px', borderTop: '1px solid var(--border)' }}>
+          <button className="btn btn-ghost" onClick={onClose}>Cancel</button>
           <button className="btn btn-primary" onClick={save} disabled={saving}>
-            {saving
-              ? <span className="spinner" style={{ width:16, height:16 }} />
-              : <i className={`ti ${isEdit?'ti-check':'ti-plus'}`} />}
-            {isEdit ? 'Save changes' : 'Add entry'}
+            {saving ? <span style={{ width: 14, height: 14, border: '2px solid', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 1s linear infinite' }} /> : <i className={`ti ${isEdit ? 'ti-check' : 'ti-plus'}`} />}
+            {isEdit ? 'Save Changes' : 'Create Entry'}
           </button>
         </div>
       </div>

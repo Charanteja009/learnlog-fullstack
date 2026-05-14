@@ -12,7 +12,7 @@ export default function SubjectFormModal({ subject, onClose, onSaved }) {
   const isEdit = !!subject
   const [name,  setName]  = useState(subject?.name  || '')
   const [color, setColor] = useState(subject?.color || '#6c5ce7')
-  const [icon,  setIcon]  = useState(subject?.icon  || 'ti-folder')
+  const [icon,  setIcon]  = useState(subject?.icon  || 'ti-book')
   const [error, setError] = useState('')
   const [saving,setSaving]= useState(false)
 
@@ -31,76 +31,75 @@ export default function SubjectFormModal({ subject, onClose, onSaved }) {
   }
 
   return (
-    <div className="modal-overlay" onClick={e => e.target===e.currentTarget && onClose()}>
-      <div className="modal" style={{ maxWidth:480 }}>
-        <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:22 }}>
-          <h2 style={{ fontSize:20, fontWeight:800 }}>{isEdit ? 'Edit subject' : 'New subject'}</h2>
-          <button className="btn btn-icon btn-ghost" onClick={onClose}>
-            <i className="ti ti-x" style={{ fontSize:18 }} />
+    <div className="modal-overlay" onClick={e => e.target === e.currentTarget && onClose()}>
+      <div className="modal">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+          <h2 style={{ fontSize: 20, fontWeight: 600, m: 0 }}>{isEdit ? 'Edit Subject' : 'New Subject'}</h2>
+          <button className="btn btn-ghost btn-sm" style={{ padding: '6px' }} onClick={onClose}>
+            <i className="ti ti-x" style={{ fontSize: 18 }} />
           </button>
         </div>
 
-        {error && <div className="error-banner" style={{ marginBottom:16 }}>
-          <i className="ti ti-alert-circle" />{error}
-        </div>}
+        {error && (
+          <div style={{ background: 'var(--redbg)', color: 'var(--red)', padding: '12px', borderRadius: 'var(--r-sm)', fontSize: 13, marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <i className="ti ti-alert-circle" style={{ fontSize: 16 }} />{error}
+          </div>
+        )}
 
-        {/* Preview */}
-        <div style={{ display:'flex', alignItems:'center', gap:14, marginBottom:22,
-          padding:'14px 18px', background:'var(--bg3)',
-          borderRadius:'var(--r)', border:'1px solid var(--border)' }}>
-          <div style={{ width:48, height:48, borderRadius:14, background:color+'20',
-            display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
-            <i className={`ti ${icon}`} style={{ color, fontSize:24 }} />
+        {/* Live Preview */}
+        <div className="card" style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '24px', padding: '16px' }}>
+          <div style={{ 
+            width: 48, height: 48, borderRadius: 'var(--r-sm)', background: `color-mix(in srgb, ${color} 15%, transparent)`,
+            display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 
+          }}>
+            <i className={`ti ${icon}`} style={{ color, fontSize: 24 }} />
           </div>
           <div>
-            <div style={{ fontWeight:700, fontSize:17 }}>{name || 'Subject name'}</div>
-            <div style={{ fontSize:12, color:'var(--text3)', marginTop:2 }}>Preview</div>
+            <div style={{ fontWeight: 600, fontSize: 16, color: 'var(--text)' }}>{name || 'Subject Name'}</div>
+            <div style={{ fontSize: 13, color: 'var(--text3)' }}>Preview</div>
           </div>
         </div>
 
         <div className="form-group">
-          <label>Name *</label>
-          <input type="text" value={name} onChange={e => setName(e.target.value)}
-            placeholder="e.g. System Design, DevOps, React, OS…" autoFocus />
+          <label>Subject Name</label>
+          <input type="text" value={name} onChange={e => setName(e.target.value)} placeholder="e.g. System Design, DevOps, React..." autoFocus />
         </div>
 
         <div className="form-group">
-          <label>Color</label>
-          <div style={{ display:'flex', flexWrap:'wrap', gap:10 }}>
+          <label>Theme Color</label>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}>
             {COLORS.map(c => (
               <button key={c} onClick={() => setColor(c)} style={{
-                width:32, height:32, borderRadius:'50%', background:c, padding:0,
-                border: color===c ? '3px solid white' : '3px solid transparent',
-                outline: color===c ? `2px solid ${c}` : 'none',
-                cursor:'pointer', transition:'all 0.12s',
+                width: 32, height: 32, borderRadius: '50%', background: c, padding: 0,
+                border: color === c ? '2px solid var(--bg)' : '2px solid transparent',
+                outline: color === c ? `2px solid ${c}` : 'none',
+                cursor: 'pointer', transition: 'all var(--transition)',
               }} />
             ))}
           </div>
         </div>
 
-        <div className="form-group">
+        <div className="form-group" style={{ marginBottom: '32px' }}>
           <label>Icon</label>
-          <div style={{ display:'flex', flexWrap:'wrap', gap:6 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
             {ICONS.map(ic => (
-              <button key={ic} onClick={() => setIcon(ic)} className="btn btn-sm"
-                style={{
-                  padding:'7px 9px',
-                  background: icon===ic ? color+'22' : undefined,
-                  borderColor: icon===ic ? color : undefined,
-                  color: icon===ic ? color : undefined,
-                }}>
-                <i className={`ti ${ic}`} style={{ fontSize:17 }} />
+              <button key={ic} onClick={() => setIcon(ic)} className="btn btn-sm" style={{
+                background: icon === ic ? `color-mix(in srgb, ${color} 15%, transparent)` : 'var(--bg3)',
+                borderColor: icon === ic ? color : 'transparent',
+                color: icon === ic ? color : 'var(--text2)',
+                padding: '8px 10px'
+              }}>
+                <i className={`ti ${ic}`} style={{ fontSize: 18 }} />
               </button>
             ))}
           </div>
         </div>
 
-        <div style={{ display:'flex', gap:10, justifyContent:'flex-end',
-          paddingTop:14, borderTop:'1px solid var(--border)' }}>
-          <button className="btn" onClick={onClose}>Cancel</button>
+        <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end', paddingTop: '24px', borderTop: '1px solid var(--border)' }}>
+          <button className="btn btn-ghost" onClick={onClose}>Cancel</button>
           <button className="btn btn-primary" onClick={save} disabled={saving}>
-            {saving ? <span className="spinner" style={{ width:16, height:16 }} /> : null}
-            {isEdit ? 'Save changes' : 'Create subject'}
+            {saving ? <span style={{ width: 14, height: 14, border: '2px solid', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 1s linear infinite' }} /> : null}
+            {isEdit ? 'Save Changes' : 'Create Subject'}
           </button>
         </div>
       </div>

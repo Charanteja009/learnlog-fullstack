@@ -1,14 +1,13 @@
 import { Outlet, NavLink, useNavigate } from 'react-router-dom'
 import { useState, useEffect } from 'react'
-import { useAuthStore, useThemeStore } from '../store/index.js'
-import { subjectsAPI, entriesAPI, authAPI } from '../api/index.js'
+import { useAuthStore } from '../store/index.js'
+import { subjectsAPI, entriesAPI } from '../api/index.js'
 import { format } from 'date-fns'
 
 export default function Layout() {
   const [subjects, setSubjects] = useState([])
   const [revCount, setRevCount] = useState(0)
   const { logout, user } = useAuthStore()
-  const { theme, toggle } = useThemeStore()
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -16,134 +15,90 @@ export default function Layout() {
     entriesAPI.revision().then(r => setRevCount(r.data.length)).catch(() => {})
   }, [])
 
-  const handleLogout = () => { logout(); navigate('/login') }
-
-  // Save theme preference to server
-  const handleThemeToggle = async () => {
-    toggle()
-    const next = theme === 'dark' ? 'light' : 'dark'
-    try { await authAPI.setTheme(next) } catch {}
-  }
-
   return (
-    <div style={{ display:'flex', width:'100vw', height:'100vh', overflow:'hidden' }}>
-      {/* Sidebar */}
+    <div style={{ display: 'flex', width: '100vw', height: '100vh', overflow: 'hidden' }}>
+      
+      {/* Bauhaus Sidebar - Thick borders, solid yellow block */}
       <aside style={{
-        width:'var(--sidebar)', minWidth:'var(--sidebar)',
-        background:'var(--bg2)', borderRight:'1px solid var(--border)',
-        display:'flex', flexDirection:'column', overflow:'hidden',
-        transition:'background var(--transition)',
+        width: '280px', minWidth: '280px',
+        background: 'var(--yellow)', 
+        borderRight: 'var(--border-thick)',
+        display: 'flex', flexDirection: 'column', zIndex: 10
       }}>
-        {/* Logo */}
-        <div style={{ padding:'22px 20px 16px', borderBottom:'1px solid var(--border)' }}>
-          <div style={{ display:'flex', alignItems:'center', gap:10 }}>
-            <div style={{
-              width:38, height:38, borderRadius:10,
-              background:'linear-gradient(135deg, var(--accent), var(--accent2))',
-              display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0,
-            }}>
-              <i className="ti ti-book" style={{ fontSize:20, color:'#fff' }} />
-            </div>
-            <div>
-              <div style={{ fontWeight:800, fontSize:17, letterSpacing:'-0.03em' }}>LearnLog</div>
-              <div style={{ fontSize:11, color:'var(--text3)', fontFamily:'var(--mono)' }}>
-                {format(new Date(),'EEE, MMM d')}
-              </div>
-            </div>
+        
+        {/* Constructivist Logo Area */}
+        <div style={{ padding: '32px 24px', borderBottom: 'var(--border-thick)', background: 'var(--white)' }}>
+          <div style={{ display: 'flex', gap: '8px', marginBottom: '12px' }}>
+            <div style={{ width: 24, height: 24, background: 'var(--red)', borderRadius: '50%', border: 'var(--border-thin)' }} />
+            <div style={{ width: 24, height: 24, background: 'var(--blue)', clipPath: 'polygon(50% 0%, 0% 100%, 100% 100%)', border: 'var(--border-thin)' }} />
+            <div style={{ width: 24, height: 24, background: 'var(--yellow)', border: 'var(--border-thin)' }} />
+          </div>
+          <h1 style={{ fontSize: 32, margin: 0 }}>LearnLog</h1>
+          <div style={{ fontWeight: 700, fontSize: 14, textTransform: 'uppercase' }}>
+            {format(new Date(), 'dd MMM yyyy')}
           </div>
         </div>
 
-        {/* Nav */}
-        <nav style={{ flex:1, overflowY:'auto', padding:'12px 10px' }}>
-          <NavItem to="/"         icon="ti-layout-dashboard" label="Dashboard" end />
-          <NavItem to="/revision" icon="ti-refresh-alert"    label="Revision"
-            badge={revCount > 0 ? revCount : null} badgeColor="var(--amber)" />
+        <nav style={{ flex: 1, overflowY: 'auto', padding: '24px 16px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          <NavItem to="/" icon="ti-layout-dashboard" label="Dashboard" end />
+          <NavItem to="/revision" icon="ti-refresh-alert" label="Revision" badge={revCount > 0 ? revCount : null} />
 
-          <div style={{ margin:'18px 10px 8px', fontSize:10, fontWeight:700,
-            color:'var(--text3)', letterSpacing:'0.1em', textTransform:'uppercase' }}>
+          <div style={{ marginTop: '24px', marginBottom: '8px', borderBottom: '2px solid var(--fg)', paddingBottom: '4px', fontWeight: 900, textTransform: 'uppercase', fontSize: 12 }}>
             Subjects
           </div>
-
           {subjects.map(s => (
-            <NavItem key={s.id} to={`/subject/${s.id}`}
-              icon={s.icon||'ti-folder'} label={s.name} color={s.color} />
+            <NavItem key={s.id} to={`/subject/${s.id}`} icon={s.icon || 'ti-folder'} label={s.name} />
           ))}
 
-          <div style={{ margin:'18px 10px 8px', fontSize:10, fontWeight:700,
-            color:'var(--text3)', letterSpacing:'0.1em', textTransform:'uppercase' }}>
-            Account
+          <div style={{ marginTop: '24px', marginBottom: '8px', borderBottom: '2px solid var(--fg)', paddingBottom: '4px', fontWeight: 900, textTransform: 'uppercase', fontSize: 12 }}>
+            System
           </div>
           <NavItem to="/settings" icon="ti-settings" label="Settings" />
         </nav>
 
-        {/* Footer — user + theme toggle */}
-        <div style={{
-          padding:'14px 14px', borderTop:'1px solid var(--border)',
-          display:'flex', alignItems:'center', gap:10,
-        }}>
-          <div style={{
-            width:32, height:32, borderRadius:8,
-            background:'var(--accentbg)', display:'flex', alignItems:'center', justifyContent:'center',
-            flexShrink:0, fontSize:13, fontWeight:700, color:'var(--accent2)',
-          }}>
-            {user?.name?.[0]?.toUpperCase() || '?'}
+        {/* User Footer */}
+        <div style={{ padding: '24px', borderTop: 'var(--border-thick)', background: 'var(--white)', display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div style={{ width: 40, height: 40, background: 'var(--blue)', border: 'var(--border-thin)', color: 'var(--white)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 900, fontSize: 20 }}>
+            {user?.name?.[0]?.toUpperCase()}
           </div>
-          <div style={{ flex:1, minWidth:0 }}>
-            <div style={{ fontSize:13, fontWeight:600, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
-              {user?.name}
-            </div>
+          <div style={{ flex: 1, overflow: 'hidden' }}>
+            <div style={{ fontWeight: 700, textTransform: 'uppercase', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{user?.name}</div>
           </div>
-          <button onClick={handleThemeToggle} className="btn btn-icon-sm btn-ghost"
-            title={`Switch to ${theme==='dark'?'light':'dark'} mode`}>
-            <i className={`ti ${theme==='dark'?'ti-sun':'ti-moon'}`} style={{ fontSize:16 }} />
-          </button>
-          <button onClick={handleLogout} className="btn btn-icon-sm btn-ghost"
-            title="Logout" style={{ color:'var(--text3)' }}>
-            <i className="ti ti-logout" style={{ fontSize:16 }} />
+          <button onClick={() => { logout(); navigate('/login') }} className="btn btn-ghost" style={{ padding: '8px' }}>
+            <i className="ti ti-logout" style={{ fontSize: 20 }} />
           </button>
         </div>
       </aside>
 
-      {/* Main content */}
-      <main style={{
-        flex:1, overflow:'auto', background:'var(--bg)',
-        display:'flex', flexDirection:'column',
-        transition:'background var(--transition)',
-      }}>
-        <Outlet />
+      {/* Main content area */}
+      <main style={{ flex: 1, overflowY: 'auto', position: 'relative' }}>
+        <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '48px' }}>
+          <Outlet />
+        </div>
       </main>
     </div>
   )
 }
 
-function NavItem({ to, icon, label, badge, badgeColor, color, end }) {
+function NavItem({ to, icon, label, badge, end }) {
   return (
     <NavLink to={to} end={end} style={({ isActive }) => ({
-      display:'flex', alignItems:'center', gap:10,
-      padding:'10px 12px', borderRadius:'var(--r-sm)',
-      fontSize:14, fontWeight: isActive ? 600 : 400,
-      color: isActive ? 'var(--text)' : 'var(--text2)',
-      background: isActive ? 'var(--bg4)' : 'transparent',
-      marginBottom:3, transition:'all 0.12s', textDecoration:'none',
+      display: 'flex', alignItems: 'center', gap: '12px',
+      padding: '12px 16px', border: 'var(--border-thin)',
+      background: isActive ? 'var(--fg)' : 'var(--white)',
+      color: isActive ? 'var(--white)' : 'var(--fg)',
+      fontWeight: 700, textTransform: 'uppercase',
+      boxShadow: isActive ? 'none' : 'var(--shadow-sm)',
+      transform: isActive ? 'translate(4px, 4px)' : 'none',
+      transition: 'all 0.1s ease-out'
     })}>
-      {({ isActive }) => (<>
-        <i className={`ti ${icon}`} style={{
-          fontSize:18,
-          color: color || (isActive ? 'var(--accent2)' : 'var(--text3)'),
-          flexShrink:0,
-        }} />
-        <span style={{ flex:1, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
-          {label}
+      <i className={`ti ${icon}`} style={{ fontSize: 20 }} />
+      <span style={{ flex: 1 }}>{label}</span>
+      {badge > 0 && (
+        <span style={{ background: 'var(--red)', color: 'var(--white)', padding: '2px 8px', border: '2px solid currentColor', borderRadius: 999 }}>
+          {badge}
         </span>
-        {badge != null && (
-          <span style={{
-            background: badgeColor ? badgeColor+'22' : 'var(--bg5)',
-            color: badgeColor || 'var(--text2)',
-            fontSize:11, fontFamily:'var(--mono)',
-            padding:'1px 7px', borderRadius:20, fontWeight:700,
-          }}>{badge}</span>
-        )}
-      </>)}
+      )}
     </NavLink>
   )
 }

@@ -14,15 +14,22 @@ const PORT = process.env.PORT || 4000
 
 // ── CORS ──────────────────────────────────────────────────
 const allowedOrigins = [
-  process.env.FRONTEND_URL || 'http://localhost:5173',
-  'https://learnlog-fullstack.vercel.app',  // replace with your Vercel URL
+  'http://localhost:5173',                 // ALWAYS allow local Vite server
+  'http://127.0.0.1:5173',                 // Alternative local IP
+  'https://learnlog-fullstack.vercel.app', // Your live frontend
+  process.env.FRONTEND_URL                 // Fallback for Render env variable
 ].filter(Boolean)
 
 app.use(cors({
   origin: (origin, cb) => {
-    // Allow no-origin requests (mobile apps, curl, Render health checks)
+    // Allow no-origin requests
     if (!origin) return cb(null, true)
-    if (allowedOrigins.some(o => origin.startsWith(o))) return cb(null, true)
+    
+    // Check if the exact origin is in our allowed list
+    if (allowedOrigins.includes(origin)) {
+      return cb(null, true)
+    }
+    
     cb(new Error(`CORS blocked: ${origin}`))
   },
   credentials: true,

@@ -64,89 +64,79 @@ export default function SubtopicPage() {
     : JSON.parse(subtopic.key_points || '[]')
 
   return (
-    <div style={{ flex:1, padding:'36px 44px', overflow:'auto' }} className="fade-in">
-      {/* Breadcrumb */}
-      <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom:22, fontSize:13, color:'var(--text3)' }}>
-        <span style={{ cursor:'pointer', color:'var(--text2)' }} onClick={() => navigate(`/subject/${subjectId}`)}>
+    <div className="fade-in">
+      {/* Structural Breadcrumbs */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '24px', fontWeight: 900, textTransform: 'uppercase' }}>
+        <span style={{ cursor: 'pointer', borderBottom: '2px solid var(--fg)' }} onClick={() => navigate(`/subject/${subjectId}`)}>
           {subject.name}
         </span>
-        <i className="ti ti-chevron-right" style={{ fontSize:13 }} />
-        <span style={{ color:'var(--text)' }}>{subtopic.name}</span>
+        <i className="ti ti-chevron-right" style={{ fontSize: 16 }} />
+        <span>{subtopic.name}</span>
       </div>
 
-      {/* Header */}
-      <div style={{ display:'flex', alignItems:'flex-start', justifyContent:'space-between', marginBottom:24 }}>
+      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', borderBottom: 'var(--border-thick)', paddingBottom: '24px', marginBottom: '40px' }}>
         <div>
-          <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom:6 }}>
-            <i className="ti ti-tag" style={{ color:subject.color, fontSize:22 }} />
-            <h1 style={{ fontSize:27, fontWeight:800, letterSpacing:'-0.025em' }}>{subtopic.name}</h1>
-          </div>
-          <p style={{ fontSize:14, color:'var(--text2)' }}>
-            {entries.length} entries · {entries.filter(e=>e.status==='solved').length} solved
+          <h1 style={{ fontSize: '3rem', margin: 0, lineHeight: 1 }}>{subtopic.name}</h1>
+          <p style={{ fontWeight: 700, textTransform: 'uppercase', marginTop: '12px' }}>
+            {entries.length} entries · {entries.filter(e => e.status === 'solved').length} solved
           </p>
         </div>
         <button className="btn btn-primary" onClick={() => { setEditEntry(null); setShowForm(true) }}>
-          <i className="ti ti-plus" />Add Entry
+          <i className="ti ti-plus" /> Add Entry
         </button>
-      </div>
+      </header>
 
-      {/* Key concepts */}
-      {kp.length > 0 && (
-        <div style={{ background:'var(--accentbg)', border:'1px solid var(--accentbd)',
-          borderRadius:'var(--r)', padding:'16px 20px', marginBottom:22 }}>
-          <div style={{ fontSize:11, fontWeight:700, color:'var(--accent2)',
-            textTransform:'uppercase', letterSpacing:'0.08em', marginBottom:10 }}>
-            Topic Key Concepts
-          </div>
-          <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(250px,1fr))', gap:6 }}>
-            {kp.map((p,i) => (
-              <div key={i} style={{ display:'flex', gap:8, alignItems:'flex-start' }}>
-                <span style={{ color:'var(--accent2)', fontWeight:700, marginTop:1 }}>›</span>
-                <span style={{ fontSize:13, color:'var(--text)', lineHeight:1.6 }}>{p}</span>
+      {/* Info Block (Only show if there are notes/concepts) */}
+      {(kp.length > 0 || subtopic.notes) && (
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px', marginBottom: '48px' }}>
+          {kp.length > 0 && (
+            <div className="card" style={{ background: 'var(--blue)', color: 'var(--white)' }}>
+              <div className="sec-label" style={{ color: 'var(--white)', borderBottomColor: 'var(--white)' }}>Key Concepts</div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                {kp.map((p, i) => (
+                  <div key={i} style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
+                    <div style={{ width: 8, height: 8, background: 'var(--white)', marginTop: '6px' }} />
+                    <span style={{ fontSize: 15, fontWeight: 500 }}>{p}</span>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
+            </div>
+          )}
+          {subtopic.notes && (
+            <div className="card" style={{ background: 'var(--yellow)' }}>
+              <div className="sec-label" style={{ borderBottomColor: 'var(--fg)' }}>Notes</div>
+              <div style={{ fontSize: 15, fontWeight: 500, lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>
+                {subtopic.notes}
+              </div>
+            </div>
+          )}
         </div>
       )}
 
-      {subtopic.notes && (
-        <div style={{ background:'var(--bg3)', border:'1px solid var(--border)',
-          borderRadius:'var(--r)', padding:'14px 18px', marginBottom:22,
-          fontSize:14, color:'var(--text2)', lineHeight:1.75, whiteSpace:'pre-wrap' }}>
-          {subtopic.notes}
-        </div>
-      )}
-
-      {/* Filters */}
-      <div style={{ display:'flex', gap:10, marginBottom:14, flexWrap:'wrap', alignItems:'center' }}>
-        <div style={{ position:'relative', flex:1, minWidth:200 }}>
-          <i className="ti ti-search" style={{ position:'absolute', left:12, top:'50%',
-            transform:'translateY(-50%)', color:'var(--text3)', fontSize:16, pointerEvents:'none' }} />
-          <input type="text" placeholder="Search entries…" value={search}
-            onChange={e=>setSearch(e.target.value)} style={{ paddingLeft:38 }} />
+      {/* Control Panel */}
+      <div style={{ display: 'flex', gap: '16px', marginBottom: '32px', flexWrap: 'wrap' }}>
+        <div style={{ flex: 1, minWidth: '240px' }}>
+          <input type="text" placeholder="SEARCH ENTRIES..." value={search} onChange={e => setSearch(e.target.value)} />
         </div>
         {[
-          { val:diffF, set:setDiffF, opts:[['all','All Difficulty'],['easy','Easy'],['medium','Medium'],['hard','Hard']] },
-          { val:statF, set:setStatF, opts:[['all','All Status'],['solved','Solved'],['revisit','Revisit'],['stuck','Stuck']] },
-          { val:typeF, set:setTypeF, opts:[['all','All Types'],['question','Question'],['concept','Concept'],['theory','Theory']] },
-        ].map((f,i) => (
-          <select key={i} value={f.val} onChange={e=>f.set(e.target.value)}
-            style={{ width:'auto', padding:'10px 14px' }}>
-            {f.opts.map(([v,l]) => <option key={v} value={v}>{l}</option>)}
+          { val: diffF, set: setDiffF, opts: [['all', 'ALL DIFFICULTIES'], ['easy', 'EASY'], ['medium', 'MEDIUM'], ['hard', 'HARD']] },
+          { val: statF, set: setStatF, opts: [['all', 'ALL STATUSES'], ['solved', 'SOLVED'], ['revisit', 'REVISIT'], ['stuck', 'STUCK']] },
+          { val: typeF, set: setTypeF, opts: [['all', 'ALL TYPES'], ['question', 'QUESTION'], ['concept', 'CONCEPT'], ['theory', 'THEORY']] },
+        ].map((f, i) => (
+          <select key={i} value={f.val} onChange={e => f.set(e.target.value)} style={{ width: 'auto', minWidth: '160px', cursor: 'pointer' }}>
+            {f.opts.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
           </select>
         ))}
       </div>
 
-      <div style={{ fontSize:13, color:'var(--text3)', marginBottom:14 }}>
-        {filtered.length} of {entries.length} entries
+      <div className="sec-label">
+        Showing {filtered.length} of {entries.length} items
       </div>
 
       {filtered.length === 0 ? (
-        <EmptyState icon="ti-file-off" title="No entries found"
-          action={<button className="btn btn-primary btn-sm" onClick={() => { setEditEntry(null); setShowForm(true) }}>
-            Add first entry</button>} />
+        <EmptyState icon="ti-file-off" title="No entries found" action={<button className="btn btn-primary" onClick={() => { setEditEntry(null); setShowForm(true) }}>Add first entry</button>} />
       ) : (
-        <div style={{ display:'flex', flexDirection:'column', gap:10 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           {filtered.map(e => (
             <EntryRow key={e.id} entry={e} subjectColor={subject.color}
               onOpen={() => navigate(`/subject/${subjectId}/subtopic/${subtopicId}/entry/${e.id}`)}
@@ -162,7 +152,7 @@ export default function SubtopicPage() {
         <EntryFormModal subjectId={subjectId} subtopicId={subtopicId} entry={editEntry}
           onClose={() => { setShowForm(false); setEditEntry(null) }}
           onSaved={(saved) => {
-            if (editEntry) setEntries(p => p.map(x => x.id===saved.id ? saved : x))
+            if (editEntry) setEntries(p => p.map(x => x.id === saved.id ? saved : x))
             else setEntries(p => [saved, ...p])
             setShowForm(false); setEditEntry(null)
           }} />
@@ -172,44 +162,54 @@ export default function SubtopicPage() {
 }
 
 function EntryRow({ entry, subjectColor, onOpen, onEdit, onDelete, onToggleRevise }) {
-  const tags = Array.isArray(entry.tags) ? entry.tags : JSON.parse(entry.tags||'[]')
+  const tags = Array.isArray(entry.tags) ? entry.tags : JSON.parse(entry.tags || '[]')
+  
   return (
-    <div className="card" style={{ display:'flex', alignItems:'center', gap:14, padding:'15px 18px',
-      borderLeft:`3px solid ${subjectColor}`, cursor:'pointer' }}>
-      <div style={{ flex:1, minWidth:0 }} onClick={onOpen}>
-        <div style={{ display:'flex', alignItems:'center', gap:8, flexWrap:'wrap', marginBottom:6 }}>
-          <span style={{ fontWeight:600, fontSize:15 }}>{entry.title}</span>
-          <span className={`badge badge-${entry.difficulty}`}>{entry.difficulty}</span>
-          <span className={`badge badge-${entry.status}`}>{entry.status}</span>
-          <span className={`badge badge-${entry.type}`}>{entry.type}</span>
+    <div className="card card-hoverable" style={{ display: 'flex', alignItems: 'center', gap: '24px', padding: '24px', cursor: 'pointer' }}>
+      {/* Color indicator block */}
+      <div style={{ width: 16, height: '100%', position: 'absolute', left: 0, top: 0, background: subjectColor, borderRight: 'var(--border-thin)' }} />
+      
+      <div style={{ flex: 1, minWidth: 0, paddingLeft: '8px' }} onClick={onOpen}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', marginBottom: '12px' }}>
+          <span style={{ fontWeight: 900, fontSize: '1.25rem', textTransform: 'uppercase' }}>{entry.title}</span>
+          <span className={`badge badge-${entry.difficulty.toLowerCase()}`}>{entry.difficulty}</span>
+          <span className={`badge badge-${entry.status.toLowerCase()}`}>{entry.status}</span>
+          <span className="badge" style={{ background: 'var(--white)' }}>{entry.type}</span>
           {entry.needs_revision && (
-            <span style={{ fontSize:12, color:'var(--amber)', display:'flex', alignItems:'center', gap:3 }}>
-              <i className="ti ti-refresh-alert" />Revision
+            <span className="badge badge-revisit" style={{ gap: '4px' }}>
+              <i className="ti ti-refresh-alert" /> REVISION
             </span>
           )}
         </div>
-        <div style={{ display:'flex', gap:10, fontSize:12, color:'var(--text3)', alignItems:'center', flexWrap:'wrap' }}>
-          {entry.source && <span style={{ fontFamily:'var(--mono)', color:'var(--accent2)' }}>{entry.source}</span>}
-          {entry.time_complexity && <span>Time: <code style={{ fontFamily:'var(--mono)', color:'var(--green)' }}>{entry.time_complexity}</code></span>}
-          {entry.code && <span style={{ display:'flex', alignItems:'center', gap:3 }}><i className="ti ti-code" style={{ fontSize:13 }} />has code</span>}
-          {tags.map(t => (
-            <span key={t} style={{ background:'var(--accentbg)', color:'var(--accent2)', border:'1px solid var(--accentbd)',
-              borderRadius:20, padding:'1px 8px', fontSize:11, fontFamily:'var(--mono)' }}>#{t}</span>
-          ))}
-          <span style={{ marginLeft:'auto' }}>{format(new Date(entry.created_at),'MMM d, yyyy')}</span>
+        <div style={{ display: 'flex', gap: '16px', fontSize: 13, fontWeight: 700, textTransform: 'uppercase', alignItems: 'center', flexWrap: 'wrap' }}>
+          {entry.source && <span><i className="ti ti-link" style={{marginRight: 4}}/>{entry.source}</span>}
+          {entry.time_complexity && <span style={{ fontFamily: 'var(--mono)' }}><i className="ti ti-clock" style={{marginRight: 4}}/>{entry.time_complexity}</span>}
+          {entry.code && <span><i className="ti ti-code" /> Code Attached</span>}
+          
+          <div style={{ display: 'flex', gap: '8px' }}>
+            {tags.slice(0, 3).map(t => (
+              <span key={t} style={{ border: '2px solid var(--fg)', padding: '2px 8px', fontFamily: 'var(--mono)' }}>#{t}</span>
+            ))}
+          </div>
+          
+          <span style={{ marginLeft: 'auto' }}>{format(new Date(entry.created_at), 'MMM d, yyyy')}</span>
         </div>
       </div>
-      <div style={{ display:'flex', gap:5, flexShrink:0 }}>
-        <button className={`btn btn-sm ${entry.needs_revision?'btn-revise':'btn-ghost'}`}
-          onClick={e => { e.stopPropagation(); onToggleRevise() }} title="Toggle revision">
-          <i className="ti ti-refresh-alert" />
+      
+      <div style={{ display: 'flex', gap: '8px', flexShrink: 0 }}>
+        <button 
+          className="btn btn-sm"
+          style={entry.needs_revision ? { background: 'var(--yellow)' } : { background: 'var(--white)' }}
+          onClick={e => { e.stopPropagation(); onToggleRevise() }} 
+          title="Toggle revision"
+        >
+          <i className="ti ti-refresh-alert" style={{ fontSize: 20 }} />
         </button>
-        <button className="btn btn-icon-sm btn-ghost" onClick={e => { e.stopPropagation(); onEdit() }}>
-          <i className="ti ti-edit" style={{ fontSize:15 }} />
+        <button className="btn btn-sm" style={{ background: 'var(--white)' }} onClick={e => { e.stopPropagation(); onEdit() }}>
+          <i className="ti ti-edit" style={{ fontSize: 20 }} />
         </button>
-        <button className="btn btn-icon-sm btn-ghost" style={{ color:'var(--text3)' }}
-          onClick={e => { e.stopPropagation(); onDelete() }}>
-          <i className="ti ti-trash" style={{ fontSize:15 }} />
+        <button className="btn btn-sm" style={{ background: 'var(--red)', color: 'var(--white)' }} onClick={e => { e.stopPropagation(); onDelete() }}>
+          <i className="ti ti-trash" style={{ fontSize: 20 }} />
         </button>
       </div>
     </div>

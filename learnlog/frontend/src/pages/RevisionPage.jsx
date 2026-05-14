@@ -42,93 +42,71 @@ export default function RevisionPage() {
   })
 
   return (
-    <div style={{ flex:1, padding:'36px 44px', overflow:'auto' }} className="fade-in">
-      <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:32 }}>
-        <div>
-          <h1 style={{ fontSize:30, fontWeight:800, letterSpacing:'-0.03em', marginBottom:4 }}>
-            Revision List
-          </h1>
-          <p style={{ color:'var(--text2)', fontSize:15 }}>
-            {entries.length} {entries.length === 1 ? 'entry' : 'entries'} marked for revision
-          </p>
-        </div>
+    <div className="fade-in">
+      <header style={{ marginBottom: '48px' }}>
+        <h1 style={{ fontSize: '4rem', marginBottom: '16px', lineHeight: 1 }}>REVISION QUEUE</h1>
         {entries.length > 0 && (
-          <div style={{ display:'flex', alignItems:'center', gap:10,
-            background:'var(--amberbg)', border:'1px solid var(--amberbd)',
-            borderRadius:'var(--r)', padding:'12px 20px' }}>
-            <i className="ti ti-refresh-alert" style={{ color:'var(--amber)', fontSize:22 }} />
-            <span style={{ color:'var(--amber)', fontWeight:600, fontSize:15 }}>
-              Review before your next session
+          <div className="card decor-triangle" style={{ background: 'var(--red)', color: 'var(--white)', padding: '16px 24px', display: 'flex', alignItems: 'center', gap: '16px' }}>
+            <i className="ti ti-alert-triangle" style={{ fontSize: 32 }} />
+            <span style={{ fontWeight: 900, fontSize: '1.2rem', textTransform: 'uppercase' }}>
+              {entries.length} items require your attention
             </span>
           </div>
         )}
-      </div>
+      </header>
 
       {entries.length === 0 ? (
-        <EmptyState icon="ti-check"
-          title="Nothing to revise!"
-          subtitle="Mark entries with the revision button while browsing to add them here." />
+        <EmptyState icon="ti-check" title="ALL CAUGHT UP" subtitle="Mark entries with the revision button while browsing." />
       ) : (
-        <div style={{ display:'flex', flexDirection:'column', gap:28 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '48px' }}>
           {Object.entries(grouped).map(([subjectId, group]) => (
             <div key={subjectId}>
-              <div style={{ display:'flex', alignItems:'center', gap:12, marginBottom:14,
-                paddingBottom:12, borderBottom:'1px solid var(--border)' }}>
-                <div style={{ width:38, height:38, borderRadius:10,
-                  background: group.color + '20',
-                  display:'flex', alignItems:'center', justifyContent:'center' }}>
-                  <i className={`ti ${group.icon}`} style={{ color: group.color, fontSize:19 }} />
+              {/* Thick Subject Header Band */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '16px', borderBottom: '4px solid var(--fg)', paddingBottom: '16px', marginBottom: '24px' }}>
+                <div style={{ width: 40, height: 40, background: group.color, border: 'var(--border-thin)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <i className={`ti ${group.icon}`} style={{ color: 'var(--white)', fontSize: 24 }} />
                 </div>
-                <span style={{ fontWeight:700, fontSize:17 }}>{group.name}</span>
-                <span style={{ fontSize:13, color:'var(--text3)' }}>{group.items.length} entries</span>
+                <span style={{ fontWeight: 900, fontSize: '2rem', textTransform: 'uppercase' }}>{group.name}</span>
+                <span className="badge" style={{ background: 'var(--fg)', color: 'var(--white)' }}>{group.items.length} ITEMS</span>
               </div>
 
-              <div style={{ display:'flex', flexDirection:'column', gap:10 }}>
-                {group.items.map(e => {
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+                {group.items.map((e, index) => {
                   const tags = Array.isArray(e.tags) ? e.tags : JSON.parse(e.tags || '[]')
+                  const decor = index % 2 === 0 ? 'decor-circle' : 'decor-triangle'
+                  
                   return (
-                    <div key={e.id} className="card" style={{
-                      display:'flex', alignItems:'center', gap:14, padding:'16px 20px',
-                      borderLeft:`3px solid ${group.color}`,
-                    }}>
-                      <div style={{ flex:1, minWidth:0, cursor:'pointer' }}
-                        onClick={() => e.subtopic_id &&
-                          navigate(`/subject/${e.subject_id}/subtopic/${e.subtopic_id}/entry/${e.id}`)}>
-                        <div style={{ display:'flex', gap:8, alignItems:'center', flexWrap:'wrap', marginBottom:6 }}>
-                          <span style={{ fontWeight:600, fontSize:15 }}>{e.title}</span>
-                          <span className={`badge badge-${e.difficulty}`}>{e.difficulty}</span>
-                          <span className={`badge badge-${e.type}`}>{e.type}</span>
-                          {tags.map(t => (
-                            <span key={t} style={{ fontFamily:'var(--mono)', fontSize:11,
-                              color:'var(--accent2)', background:'var(--accentbg)',
-                              border:'1px solid var(--accentbd)', borderRadius:20, padding:'1px 8px' }}>
-                              #{t}
-                            </span>
-                          ))}
+                    <div key={e.id} className={`card card-hoverable ${decor}`} style={{ display: 'flex', alignItems: 'stretch', gap: '24px', padding: 0 }}>
+                      {/* Left Accent Bar */}
+                      <div style={{ width: 16, background: group.color, borderRight: 'var(--border-thin)' }} />
+                      
+                      <div style={{ flex: 1, minWidth: 0, cursor: 'pointer', padding: '24px 0' }} onClick={() => e.subtopic_id && navigate(`/subject/${e.subject_id}/subtopic/${e.subtopic_id}/entry/${e.id}`)}>
+                        <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap', marginBottom: '12px' }}>
+                          <span style={{ fontWeight: 900, fontSize: '1.5rem', textTransform: 'uppercase' }}>{e.title}</span>
+                          <span className={`badge badge-${e.difficulty.toLowerCase()}`}>{e.difficulty}</span>
+                          <span className="badge" style={{ background: 'var(--white)' }}>{e.type}</span>
                         </div>
-                        <div style={{ display:'flex', gap:10, fontSize:12, color:'var(--text3)', alignItems:'center' }}>
-                          {e.subtopic_name && <span style={{ color:'var(--text2)' }}>{e.subtopic_name}</span>}
-                          {e.source && <span style={{ fontFamily:'var(--mono)', color:'var(--accent2)' }}>{e.source}</span>}
-                          <span style={{ marginLeft:'auto' }}>
-                            Added {format(new Date(e.created_at), 'MMM d')}
-                          </span>
+                        
+                        <div style={{ display: 'flex', gap: '16px', fontSize: 13, fontWeight: 700, textTransform: 'uppercase', alignItems: 'center' }}>
+                          {e.subtopic_name && <span><i className="ti ti-folder" style={{marginRight: 4}}/>{e.subtopic_name}</span>}
+                          {e.source && <span style={{ fontFamily: 'var(--mono)' }}><i className="ti ti-link" style={{marginRight: 4}}/>{e.source}</span>}
+                          <span>ADDED: {format(new Date(e.created_at), 'MMM d')}</span>
                         </div>
+
                         {e.hint && (
-                          <div style={{ marginTop:8, fontSize:13, color:'var(--text2)',
-                            background:'var(--bg3)', borderRadius:'var(--r-sm)',
-                            padding:'8px 12px', lineHeight:1.6,
-                            display:'-webkit-box', WebkitLineClamp:2,
-                            WebkitBoxOrient:'vertical', overflow:'hidden' }}>
+                          <div style={{ marginTop: '16px', fontSize: 15, fontWeight: 500, background: 'var(--yellow)', border: 'var(--border-thin)', padding: '12px 16px', lineHeight: 1.5, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                            <i className="ti ti-bulb" style={{ marginRight: '8px' }} />
                             {e.hint}
                           </div>
                         )}
                       </div>
-                      <div style={{ display:'flex', gap:6, flexShrink:0 }}>
-                        <button className="btn btn-sm btn-green" onClick={() => handleDone(e.id)}>
-                          <i className="ti ti-check" />Done
+                      
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', flexShrink: 0, padding: '24px' }}>
+                        <button className="btn" style={{ background: 'var(--blue)', color: 'var(--white)' }} onClick={() => handleDone(e.id)}>
+                          <i className="ti ti-check" /> MASTERED
                         </button>
-                        <button className="btn btn-sm btn-ghost" onClick={() => handleRemove(e.id)}>
-                          <i className="ti ti-x" />Remove
+                        <button className="btn" style={{ background: 'var(--white)' }} onClick={() => handleRemove(e.id)}>
+                          <i className="ti ti-x" /> REMOVE
                         </button>
                       </div>
                     </div>

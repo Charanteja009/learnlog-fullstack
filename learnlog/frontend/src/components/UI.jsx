@@ -1,24 +1,30 @@
 export function PageLoader() {
   return (
-    <div style={{ flex:1, display:'flex', alignItems:'center', justifyContent:'center', padding:60 }}>
-      <div style={{ textAlign:'center' }}>
-        <span className="spinner" style={{ width:32, height:32 }} />
-        <p style={{ color:'var(--text3)', fontSize:14, marginTop:14 }}>Loading…</p>
+    <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '16px' }}>
+        <span style={{ 
+          width: 32, height: 32, borderRadius: '50%', border: '3px solid var(--border)', 
+          borderTopColor: 'var(--text)', animation: 'spin 1s linear infinite' 
+        }} />
+        <p style={{ color: 'var(--text3)', fontSize: 14, fontWeight: 500 }}>Loading...</p>
       </div>
+      <style>{`@keyframes spin { 100% { transform: rotate(360deg); } }`}</style>
     </div>
   )
 }
 
 export function PageError({ message, onRetry }) {
   return (
-    <div style={{ flex:1, display:'flex', alignItems:'center', justifyContent:'center', padding:60 }}>
-      <div style={{ textAlign:'center', maxWidth:360 }}>
-        <i className="ti ti-wifi-off" style={{ fontSize:44, color:'var(--text3)', display:'block', marginBottom:14 }} />
-        <p style={{ fontSize:16, fontWeight:600, color:'var(--text2)', marginBottom:6 }}>Failed to load</p>
-        <p style={{ fontSize:14, color:'var(--text3)', marginBottom:20 }}>{message}</p>
+    <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div className="card" style={{ textAlign: 'center', maxWidth: 400, padding: '40px 32px' }}>
+        <div style={{ width: 48, height: 48, borderRadius: 'var(--r-sm)', background: 'var(--redbg)', color: 'var(--red)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px' }}>
+           <i className="ti ti-wifi-off" style={{ fontSize: 24 }} />
+        </div>
+        <p style={{ fontSize: 18, fontWeight: 600, color: 'var(--text)', marginBottom: '8px' }}>Failed to load data</p>
+        <p style={{ fontSize: 14, color: 'var(--text2)', marginBottom: '24px', lineHeight: 1.6 }}>{message}</p>
         {onRetry && (
-          <button className="btn btn-primary btn-sm" onClick={onRetry}>
-            <i className="ti ti-refresh" />Try again
+          <button className="btn" onClick={onRetry}>
+            <i className="ti ti-refresh" /> Try again
           </button>
         )}
       </div>
@@ -28,10 +34,12 @@ export function PageError({ message, onRetry }) {
 
 export function EmptyState({ icon, title, subtitle, action }) {
   return (
-    <div style={{ textAlign:'center', padding:'70px 20px' }}>
-      <i className={`ti ${icon}`} style={{ fontSize:46, color:'var(--text3)', display:'block', marginBottom:14 }} />
-      <p style={{ fontSize:17, fontWeight:600, color:'var(--text2)', marginBottom:6 }}>{title}</p>
-      {subtitle && <p style={{ fontSize:14, color:'var(--text3)', marginBottom:20 }}>{subtitle}</p>}
+    <div style={{ textAlign: 'center', padding: '80px 24px', border: '1px dashed var(--border2)', borderRadius: 'var(--r-lg)', background: 'var(--bg2)' }}>
+      <div style={{ width: 64, height: 64, borderRadius: 'var(--r-sm)', background: 'var(--bg3)', color: 'var(--text3)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px' }}>
+        <i className={`ti ${icon}`} style={{ fontSize: 32 }} />
+      </div>
+      <p style={{ fontSize: 20, fontWeight: 600, color: 'var(--text)', marginBottom: '8px' }}>{title}</p>
+      {subtitle && <p style={{ fontSize: 15, color: 'var(--text2)', marginBottom: '32px', maxWidth: '400px', margin: '0 auto 32px', lineHeight: 1.6 }}>{subtitle}</p>}
       {action}
     </div>
   )

@@ -33,62 +33,55 @@ export default function SubtopicFormModal({ subjectId, subtopic, subjectColor, o
   }
 
   return (
-    <div className="modal-overlay" onClick={e => e.target===e.currentTarget && onClose()}>
-      <div className="modal" style={{ maxWidth:520 }}>
-        <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:22 }}>
-          <h2 style={{ fontSize:20, fontWeight:800 }}>{isEdit ? 'Edit subtopic' : 'New subtopic'}</h2>
-          <button className="btn btn-icon btn-ghost" onClick={onClose}>
-            <i className="ti ti-x" style={{ fontSize:18 }} />
+    <div className="modal-overlay" onClick={e => e.target === e.currentTarget && onClose()}>
+      <div className="modal">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+          <h2 style={{ fontSize: 20, fontWeight: 600, m: 0 }}>{isEdit ? 'Edit Subtopic' : 'New Subtopic'}</h2>
+          <button className="btn btn-ghost btn-sm" style={{ padding: '6px' }} onClick={onClose}>
+            <i className="ti ti-x" style={{ fontSize: 18 }} />
           </button>
         </div>
 
-        {error && <div className="error-banner" style={{ marginBottom:16 }}>
-          <i className="ti ti-alert-circle" />{error}
-        </div>}
+        {error && (
+          <div style={{ background: 'var(--redbg)', color: 'var(--red)', padding: '12px', borderRadius: 'var(--r-sm)', fontSize: 13, marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <i className="ti ti-alert-circle" style={{ fontSize: 16 }} />{error}
+          </div>
+        )}
 
         <div className="form-group">
-          <label>Name *</label>
-          <input type="text" value={name} onChange={e => setName(e.target.value)}
-            placeholder="e.g. BFS / DFS, Graph Cycles, REST APIs, Transformers…"
-            autoFocus onKeyDown={e => e.key==='Enter' && save()} />
+          <label>Subtopic Name</label>
+          <input type="text" value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Arrays, Graph Cycles, OAuth..." autoFocus onKeyDown={e => e.key === 'Enter' && save()} />
         </div>
 
         <div className="form-group">
-          <label>Key concepts</label>
-          <div style={{ display:'flex', gap:8, marginBottom:10 }}>
-            <input type="text" value={kpInput} onChange={e => setKpIn(e.target.value)}
-              placeholder="Add a key concept…"
-              onKeyDown={e => e.key==='Enter' && (e.preventDefault(), addKP())} />
-            <button className="btn btn-sm btn-primary" type="button" onClick={addKP}>Add</button>
+          <label>Key Concepts</label>
+          <div style={{ display: 'flex', gap: '8px', marginBottom: '12px' }}>
+            <input type="text" value={kpInput} onChange={e => setKpIn(e.target.value)} placeholder="Add a key concept..." onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), addKP())} />
+            <button className="btn" type="button" onClick={addKP}>Add</button>
           </div>
           {keyPoints.length > 0 && (
-            <div style={{ display:'flex', flexDirection:'column', gap:6 }}>
-              {keyPoints.map((kp,i) => (
-                <div key={i} style={{ display:'flex', gap:8, alignItems:'center',
-                  background:'var(--bg3)', borderRadius:'var(--r-sm)', padding:'8px 12px' }}>
-                  <span style={{ color: subjectColor||'var(--accent2)', fontWeight:700 }}>›</span>
-                  <span style={{ flex:1, fontSize:14 }}>{kp}</span>
-                  <button onClick={() => setKPs(k => k.filter((_,j)=>j!==i))}
-                    style={{ background:'none', border:'none', cursor:'pointer',
-                      color:'var(--text3)', fontSize:17, lineHeight:1, padding:'2px 4px' }}>×</button>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              {keyPoints.map((kp, i) => (
+                <div key={i} className="card" style={{ display: 'flex', gap: '12px', alignItems: 'center', padding: '10px 16px', background: 'var(--bg3)' }}>
+                  <i className="ti ti-check" style={{ color: subjectColor || 'var(--text2)', fontSize: 14 }} />
+                  <span style={{ flex: 1, fontSize: 14, color: 'var(--text)' }}>{kp}</span>
+                  <button onClick={() => setKPs(k => k.filter((_, j) => j !== i))} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)' }}><i className="ti ti-x" style={{ fontSize: 16 }} /></button>
                 </div>
               ))}
             </div>
           )}
         </div>
 
-        <div className="form-group">
-          <label>Notes <span style={{ fontWeight:400, textTransform:'none', color:'var(--text3)' }}>(optional)</span></label>
-          <textarea value={notes} onChange={e => setNotes(e.target.value)}
-            placeholder="Patterns, comparisons, study tips…" rows={3} />
+        <div className="form-group" style={{ marginBottom: '32px' }}>
+          <label>Notes <span style={{ fontWeight: 400, color: 'var(--text3)' }}>(Optional)</span></label>
+          <textarea value={notes} onChange={e => setNotes(e.target.value)} placeholder="General summary or study tips..." rows={3} />
         </div>
 
-        <div style={{ display:'flex', gap:10, justifyContent:'flex-end',
-          paddingTop:14, borderTop:'1px solid var(--border)' }}>
-          <button className="btn" onClick={onClose}>Cancel</button>
+        <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end', paddingTop: '24px', borderTop: '1px solid var(--border)' }}>
+          <button className="btn btn-ghost" onClick={onClose}>Cancel</button>
           <button className="btn btn-primary" onClick={save} disabled={saving}>
-            {saving ? <span className="spinner" style={{ width:16, height:16 }} /> : null}
-            {isEdit ? 'Save changes' : 'Create subtopic'}
+            {saving ? <span style={{ width: 14, height: 14, border: '2px solid', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 1s linear infinite' }} /> : null}
+            {isEdit ? 'Save Changes' : 'Create Subtopic'}
           </button>
         </div>
       </div>
